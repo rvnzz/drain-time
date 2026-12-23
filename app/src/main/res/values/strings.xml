@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DRAIN://TIME</string>
+    <string name="widget_name">DRAIN://TIME</string>
+    <string name="widget_desc">Часы в хроме Cybersigilism</string>
+</resources>

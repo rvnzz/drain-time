@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Цифры- Sigil: хромовый ромб -->
+    <path
+        android:fillColor="#DDE6F2"
+        android:pathData="M54,16 L70,44 L98,54 L70,64 L54,92 L38,64 L10,54 L38,44 Z" />
+    <path
+        android:fillColor="#46525F"
+        android:pathData="M54,34 L62,50 L78,54 L62,58 L54,74 L46,58 L30,54 L46,50 Z" />
+</vector>
