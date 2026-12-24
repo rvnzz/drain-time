@@ -106,7 +106,9 @@ class DrainWallpaperService : WallpaperService() {
             }
 
             // ---- часы ----
-            val cw = (w * 0.86f).toInt().coerceAtLeast(1)
+            val size = prefs.getFloat(WidgetPrefs.KEY_WALL_SIZE, WidgetPrefs.DEFAULT_WALL_SIZE)
+                .coerceIn(0.2f, 1.6f)
+            val cw = (w * size).toInt().coerceAtLeast(1)
             val ch = (cw * 0.40f).toInt().coerceAtLeast(1)
             val clockBitmap = ClockRenderer.render(
                 this@DrainWallpaperService, cw, ch,

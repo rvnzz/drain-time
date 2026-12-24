@@ -32,6 +32,7 @@ class MainActivity : Activity() {
     private lateinit var sizeLabel: TextView
     private lateinit var trackingLabel: TextView
     private lateinit var posLabel: TextView
+    private lateinit var wallSizeLabel: TextView
 
     private fun prefsGetBool(): Boolean =
         WidgetPrefs.get(this).getBoolean(WidgetPrefs.KEY_WALL_SCANLINES, true)
@@ -96,6 +97,37 @@ class MainActivity : Activity() {
 
     private fun updatePosLabel(pos: Float) {
         posLabel.text = "${(pos * 100).toInt()}% высоты экрана"
+    }
+
+    private fun buildWallSizeSlider(): android.widget.SeekBar {
+        val dip = resources.displayMetrics.density
+        val bar = android.widget.SeekBar(this)
+        // 40% .. 140% ширины экрана
+        bar.max = 100
+        val size = WidgetPrefs.get(this).getFloat(WidgetPrefs.KEY_WALL_SIZE, WidgetPrefs.DEFAULT_WALL_SIZE)
+        bar.progress = ((size - 0.4f) / 1.0f * 100f).toInt().coerceIn(0, 100)
+        bar.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = dip * 8
+            setColor(0xFF131824.toInt())
+        }
+        bar.thumb?.setTint(0xFF8FA0B8.toInt())
+        bar.progressTintList = android.content.res.ColorStateList.valueOf(0xFF8FA0B8.toInt())
+        updateWallSizeLabel(size)
+        bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                val s = 0.4f + progress / 100f
+                WidgetPrefs.get(this@MainActivity).edit().putFloat(WidgetPrefs.KEY_WALL_SIZE, s).apply()
+                updateWallSizeLabel(s)
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+        return bar
+    }
+
+    private fun updateWallSizeLabel(size: Float) {
+        wallSizeLabel.text = "${(size * 100).toInt()}% ширины экрана"
     }
 
     private var bgMode = WidgetPrefs.BG_DARK_GLASS
@@ -254,6 +286,15 @@ class MainActivity : Activity() {
         }
         col.addView(posLabel)
         col.addView(buildPosSlider())
+
+        col.addView(sectionLabel("РАЗМЕР ЧАСОВ НА ОБОЯХ"))
+        wallSizeLabel = TextView(this).apply {
+            setTextColor(0xFFD6DEE9.toInt())
+            textSize = 14f
+            setPadding(0, 0, 0, dp(6))
+        }
+        col.addView(wallSizeLabel)
+        col.addView(buildWallSizeSlider())
 
         val scan = android.widget.CheckBox(this).apply {
             text = "Сканлайны на обоях"
