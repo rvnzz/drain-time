@@ -32,6 +32,19 @@
                 android:resource="@xml/widget_info" />
         </receiver>
 
+        <!-- Живые обои с часами -->
+        <service
+            android:name=".DrainWallpaperService"
+            android:permission="android.permission.BIND_WALLPAPER"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/wallpaper_info" />
+        </service>
+
         <!-- Срабатывает каждую минуту по AlarmManager -->
         <receiver android:name=".TickReceiver" android:exported="false" />
 

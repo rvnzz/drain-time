@@ -13,6 +13,8 @@ object WidgetPrefs {
     const val KEY_FONT_SCALE = "font_scale"// множитель размера шрифта
     const val KEY_CHROME = "chrome_key"    // ключ из ClockRenderer.CHROME_MAP
     const val KEY_TRACKING = "tracking"    // межзнаковый интервал, доля от размера шрифта
+    const val KEY_WALL_POS = "wall_pos"    // вертикальное положение часов на обоях, 0..1
+    const val KEY_WALL_SCANLINES = "wall_scanlines" // сканлайны поверх фото на обоях
 
     const val BG_TRANSPARENT = "transparent"
     const val BG_DARK_GLASS = "dark_glass"
@@ -25,6 +27,7 @@ object WidgetPrefs {
     const val DEFAULT_FONT_SCALE = 1.0f
     const val DEFAULT_CHROME = "silver"
     const val DEFAULT_TRACKING = -0.02f
+    const val DEFAULT_WALL_POS = 0.16f
 
     fun get(context: Context): SharedPreferences =
         context.getSharedPreferences(NAME, Context.MODE_PRIVATE)

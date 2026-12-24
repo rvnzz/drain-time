@@ -3,4 +3,5 @@
     <string name="app_name">DRAIN://TIME</string>
     <string name="widget_name">DRAIN://TIME</string>
     <string name="widget_desc">Часы в хроме Cybersigilism</string>
+    <string name="wallpaper_desc">DRAIN://TIME — хром-часы поверх обоев</string>
 </resources>

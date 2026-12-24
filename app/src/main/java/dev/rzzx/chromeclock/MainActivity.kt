@@ -3,6 +3,7 @@ package dev.rzzx.chromeclock
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -22,10 +23,80 @@ import android.widget.Toast
 
 class MainActivity : Activity() {
 
+    private companion object {
+        const val REQUEST_PICK_PHOTO = 42
+    }
+
     private lateinit var preview: ImageView
     private lateinit var previewTitle: TextView
     private lateinit var sizeLabel: TextView
     private lateinit var trackingLabel: TextView
+    private lateinit var posLabel: TextView
+
+    private fun prefsGetBool(): Boolean =
+        WidgetPrefs.get(this).getBoolean(WidgetPrefs.KEY_WALL_SCANLINES, true)
+
+    private fun installWallpaper() {
+        val cn = ComponentName(this, DrainWallpaperService::class.java)
+        val intent = Intent(android.app.WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+            .putExtra(android.app.WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, cn)
+        try {
+            startActivity(intent)
+        } catch (e: Exception) {
+            startActivity(Intent(android.app.WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER))
+        }
+    }
+
+    private fun pickWallpaperPhoto() {
+        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            type = "image/*"
+            addCategory(Intent.CATEGORY_OPENABLE)
+        }
+        startActivityForResult(Intent.createChooser(intent, "Выбери фото фона"), REQUEST_PICK_PHOTO)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_PICK_PHOTO && resultCode == RESULT_OK) {
+            val uri = data?.data
+            if (uri != null && WallpaperPhotoStore.save(this, uri)) {
+                Toast.makeText(this, "Фон обоев обновлён", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, "Не удалось загрузить фото", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun buildPosSlider(): android.widget.SeekBar {
+        val dip = resources.displayMetrics.density
+        val bar = android.widget.SeekBar(this)
+        bar.max = 100
+        val pos = WidgetPrefs.get(this).getFloat(WidgetPrefs.KEY_WALL_POS, WidgetPrefs.DEFAULT_WALL_POS)
+        bar.progress = (((pos - 0.03f) / 0.94f) * 100f).toInt().coerceIn(0, 100)
+        bar.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = dip * 8
+            setColor(0xFF131824.toInt())
+        }
+        bar.thumb?.setTint(0xFF8FA0B8.toInt())
+        bar.progressTintList = android.content.res.ColorStateList.valueOf(0xFF8FA0B8.toInt())
+        updatePosLabel(pos)
+        bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                val p = 0.03f + progress / 100f * 0.94f
+                WidgetPrefs.get(this@MainActivity).edit().putFloat(WidgetPrefs.KEY_WALL_POS, p).apply()
+                updatePosLabel(p)
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+        return bar
+    }
+
+    private fun updatePosLabel(pos: Float) {
+        posLabel.text = "${(pos * 100).toInt()}% высоты экрана"
+    }
 
     private var bgMode = WidgetPrefs.BG_DARK_GLASS
     private var bgColor = WidgetPrefs.DEFAULT_BG_COLOR
@@ -164,6 +235,40 @@ class MainActivity : Activity() {
 
         col.addView(sectionLabel("ТИП ХРОМА"))
         buildChromeList(col)
+
+        col.addView(sectionLabel("ЖИВЫЕ ОБОИ"))
+        col.addView(
+            button("УСТАНОВИТЬ КАК ОБОИ", 0xFF131824.toInt()) { installWallpaper() },
+            LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
+        )
+        col.addView(
+            button("ВЫБРАТЬ ФОН-ФОТО", 0xFF0B0E15.toInt()) { pickWallpaperPhoto() },
+            LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) }
+        )
+
+        col.addView(sectionLabel("ПОЛОЖЕНИЕ ЧАСОВ НА ОБОЯХ"))
+        posLabel = TextView(this).apply {
+            setTextColor(0xFFD6DEE9.toInt())
+            textSize = 14f
+            setPadding(0, 0, 0, dp(6))
+        }
+        col.addView(posLabel)
+        col.addView(buildPosSlider())
+
+        val scan = android.widget.CheckBox(this).apply {
+            text = "Сканлайны на обоях"
+            textSize = 15f
+            setTextColor(0xFFD6DEE9.toInt())
+            isChecked = prefsGetBool()
+            setOnCheckedChangeListener { _, checked ->
+                WidgetPrefs.get(this@MainActivity).edit()
+                    .putBoolean(WidgetPrefs.KEY_WALL_SCANLINES, checked).apply()
+            }
+        }
+        col.addView(
+            scan,
+            LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(24) }
+        )
 
         col.addView(sectionLabel("ФОН"))
         col.addView(
